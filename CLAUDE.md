@@ -57,13 +57,13 @@ HealthSyncApiClient.kt (API - Ktor HTTP client for cloud sync)
 
 - API key and endpoint URL are stored in `local.properties` (gitignored) and injected into `BuildConfig`
 - See `local.properties.example` for the required properties
-- compileSdk 37 / minSdk & targetSdk 36, no backward compatibility
+- compileSdk 37.1 / minSdk & targetSdk 36, no backward compatibility
 - Version catalog in `gradle/libs.versions.toml` (single source of truth for the versions below)
 
 ### Dependencies
 
-- Kotlin 2.4.0 with kotlinx.serialization
-- Jetpack Compose (2026.04.01 BOM) + Material 3
-- Health Connect Client 1.2.0-alpha05
-- Ktor Client 3.5.1
-- WorkManager 2.11.2 (declared but no Worker implemented yet)
+- Kotlin 2.5.0 with kotlinx.serialization
+- Jetpack Compose (2026.12.00 BOM) + Material 3
+- Health Connect Client 1.2.0-alpha06
+- Ktor Client 3.6.2
+- WorkManager 2.12.0 (`work/HealthSyncWorker.kt`: periodic background sync)
