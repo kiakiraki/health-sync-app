@@ -70,6 +70,20 @@ class HealthConnectManager(private val context: Context) {
          */
         private const val SODIUM_GRAMS_PER_SALT_GRAM = 1 / 2.54
 
+        /**
+         * Apps whose WeightRecords are not measurements. RingConn re-writes
+         * the weight from its user profile, timestamped "now", every time the
+         * app is opened; left in, that static value would shadow the real
+         * scale readings as the latest weight. Health Connect's
+         * dataOriginFilter is an allow-list only, so exclusion is done
+         * client-side.
+         */
+        private val NON_MEASURED_WEIGHT_ORIGINS = setOf("com.gdjztech.ringconn")
+
+        internal fun isMeasuredWeightOrigin(packageName: String): Boolean {
+            return packageName !in NON_MEASURED_WEIGHT_ORIGINS
+        }
+
         fun isHealthConnectAvailable(context: Context): Boolean {
             return HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
         }
@@ -223,7 +237,7 @@ class HealthConnectManager(private val context: Context) {
      */
     private suspend fun readRecentWeights(startTime: Instant, endTime: Instant): List<Double> {
         return try {
-            readAllRecords(WeightRecord::class, startTime, endTime)
+            readMeasuredWeights(startTime, endTime)
                 .sortedByDescending { it.time }
                 .take(2)
                 .map { it.weight.inKilograms }
@@ -343,11 +357,17 @@ class HealthConnectManager(private val context: Context) {
         return allRecords
     }
 
+    /** Weight records in the range, minus those from [NON_MEASURED_WEIGHT_ORIGINS]. */
+    private suspend fun readMeasuredWeights(startTime: Instant, endTime: Instant): List<WeightRecord> {
+        return readAllRecords(WeightRecord::class, startTime, endTime)
+            .filter { isMeasuredWeightOrigin(it.metadata.dataOrigin.packageName) }
+    }
+
     suspend fun readWeightRecords(days: Int = 30): List<WeightData> {
         val now = Instant.now()
         val startTime = now.minus(days.toLong(), ChronoUnit.DAYS)
 
-        return readAllRecords(WeightRecord::class, startTime, now).map {
+        return readMeasuredWeights(startTime, now).map {
             WeightData(
                 weightKg = it.weight.inKilograms,
                 time = it.time
