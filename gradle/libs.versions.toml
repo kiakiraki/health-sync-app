@@ -10,7 +10,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 healthConnect = "1.2.0-alpha06"
 workManager = "2.12.0"
-ktor = "3.6.2"
+ktor = "3.6.3"
 kotlinxSerialization = "1.13.0"
 
 [libraries]
